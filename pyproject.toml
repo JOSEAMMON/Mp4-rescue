@@ -7,7 +7,7 @@ name = "mp4rescue"
 version = "0.1.0"
 description = "Repair damaged MP4/MOV videos, e.g. after recovering deleted files from a USB drive"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = ["customtkinter>=5.2"]
 classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License", "Topic :: Multimedia :: Video"]

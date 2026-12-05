@@ -11,9 +11,10 @@ jobs:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
       - run: pip install pyinstaller customtkinter
       - run: pyinstaller --onefile --windowed --name MP4Rescue-${{ runner.os }} --collect-all customtkinter run_mp4rescue.py
       - uses: softprops/action-gh-release@v2

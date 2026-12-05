@@ -24,7 +24,7 @@ MP4 Rescue picks a strategy automatically:
 
 ## Install & use
 
-Requires Python 3.9+. FFmpeg is only needed for the no-index method.
+Requires Python 3.10+. FFmpeg is only needed for the no-index method.
 
 ```bash
 git clone https://github.com/<your-user>/mp4rescue.git
