@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+*.egg-info/
+.pytest_cache/
+.venv/
+# Nunca subas vídeos reales (pueden contener datos personales o clínicos)
+*.mp4
+*.mov
+*.h264

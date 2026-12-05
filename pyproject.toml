@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mp4rescue"
+version = "0.1.0"
+description = "Repair damaged MP4/MOV videos, e.g. after recovering deleted files from a USB drive"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["customtkinter>=5.2"]
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License", "Topic :: Multimedia :: Video"]
+
+[project.scripts]
+mp4rescue = "mp4rescue.cli:main"
+
+[project.gui-scripts]
+mp4rescue-gui = "mp4rescue.gui:main"
+
+[tool.setuptools]
+packages = ["mp4rescue"]
