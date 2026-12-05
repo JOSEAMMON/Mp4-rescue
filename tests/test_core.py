@@ -84,8 +84,58 @@ def test_sin_indice_con_referencia(base, tmp_path):
     assert frames(tmp_path / "o.mp4") >= 120
 
 
+@pytest.fixture(scope="session")
+def hevc(tmp_path_factory):
+    d = tmp_path_factory.mktemp("hevc")
+    src = d / "src_hevc.mp4"
+    r = subprocess.run([FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                        "testsrc=duration=3:size=320x240:rate=25", "-c:v", "libx265",
+                        "-pix_fmt", "yuv420p", "-x265-params", "log-level=error", str(src)],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        pytest.skip("libx265 no disponible")
+    at = dict(atoms(src.read_bytes()))
+    (d / "sin_indice_hevc.mp4").write_bytes(at[b"ftyp"] + at.get(b"free", b"") + at[b"mdat"])
+    return d, src
+
+
+def test_sin_indice_hevc_con_referencia(hevc, tmp_path):
+    d, src = hevc
+    st, msg = Motor(lang="en").reparar(str(d / "sin_indice_hevc.mp4"), str(tmp_path / "o.mp4"), 25, str(src))
+    assert st == "ok", msg
+    assert frames(tmp_path / "o.mp4") >= 70
+
+
+def test_analizar_moov_cortado(base):
+    d, _ = base
+    data = (d / "moov_final.mp4").read_bytes()
+    p = d / "moov_cortado.mp4"
+    p.write_bytes(data[:-8])
+    info = Motor(lang="en").analizar(str(p))
+    assert not info["moov_complete"]
+    assert info["recommendation"] == "rebuild_index"
+    st, _ = Motor(lang="en").reparar(str(p), str(d / "o_cortado.mp4"))
+    assert st != "sano"
+
+
 def test_archivo_pequeno(tmp_path):
     p = tmp_path / "x.mp4"
     p.write_bytes(b"0" * 100)
     st, _ = Motor(lang="en").reparar(str(p), str(tmp_path / "o.mp4"))
     assert st == "error"
+
+
+def test_analizar_indice_conservado(base):
+    d, _ = base
+    info = Motor(lang="en").analizar(str(d / "principio_roto.mp4"))
+    assert info["moov_offset"] is not None and info["moov_complete"]
+    assert any(t["handler"] == "vide" and t["samples"] > 0 for t in info["tracks"])
+    assert info["recommendation"] == "repair_header"
+
+
+def test_analizar_sin_indice(base):
+    d, _ = base
+    info = Motor(lang="en").analizar(str(d / "sin_indice.mp4"))
+    assert info["moov_offset"] is None
+    assert info["raw_codec"] == "h264"
+    assert info["recommendation"] == "raw_h264"
